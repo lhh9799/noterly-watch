@@ -191,6 +191,44 @@ class WatchStateTest {
     }
 
     @Test
+    fun switchedOffRemindersAreListedButDoNotNotify() {
+        val off = single.copy(id = "off", enabled = false, dismissible = true)
+        val switches = SnapshotSettings(reminderSwitches = true)
+        val withOff = snapshot.copy(settings = switches, switchedOff = listOf(off))
+
+        // Listed with the others (the phone keeps them out of items for older watch apps)
+        assertEquals(listOf(single.id, repeating.id, "off"), WatchState.overlay(withOff, emptyList(), zone).map { it.id })
+        assertFalse(WatchState.isOn(off, switches))
+        assertFalse(WatchState.notifiesOnWatch(off, switches))
+        // Switches turned off on the phone, or a phone app too old to send them: every reminder notifies
+        assertTrue(WatchState.isOn(off, SnapshotSettings()))
+        assertTrue(WatchState.notifiesOnWatch(off, SnapshotSettings()))
+        assertFalse(WatchState.isOn(single.copy(archived = true), switches))
+    }
+
+    @Test
+    fun theEnableCommandSwitchesAReminderUntilThePhoneAppliesIt() {
+        val withOff = snapshot.copy(settings = SnapshotSettings(reminderSwitches = true), switchedOff = listOf(single.copy(id = "off", enabled = false)))
+        val on = command(CommandType.ENABLE, single.copy(id = "off"), CommandPayload(enabled = true))
+        val offAgain = command(CommandType.ENABLE, single, CommandPayload(enabled = false))
+
+        val items = WatchState.overlay(withOff, listOf(on, offAgain.copy(commandId = "c2")), zone)
+        assertTrue(items.first { it.id == "off" }.enabled)
+        assertFalse(items.first { it.id == single.id }.enabled)
+        // An archived reminder has no switch
+        val archived = snapshot.copy(items = listOf(single.copy(archived = true)))
+        assertTrue(WatchState.overlay(archived, listOf(offAgain), zone).single().enabled)
+    }
+
+    @Test
+    fun aSnapshotFromAnOlderPhoneAppHasNoSwitches() {
+        val old = WearJson.decodeFromString(Snapshot.serializer(), """{"rev":1,"settings":{"snoozeSeconds":3600},"items":[{"id":"a","title":"Buy milk"}]}""")
+        assertFalse(old.settings.reminderSwitches)
+        assertTrue(old.switchedOff.isEmpty())
+        assertTrue(old.items.single().enabled)
+    }
+
+    @Test
     fun onlyDismissibleRemindersNotifyOnTheWatch() {
         val on = NoteItem(id = "i", title = "Now", dismissible = true)
         assertTrue(WatchState.notifiesOnWatch(on, SnapshotSettings()))

@@ -112,6 +112,8 @@ fun NoterlyWearUi(viewModel: WatchViewModel, openItem: MutableStateFlow<String?>
                             viewModel.restore(id)
                             navController.popBackStack()
                         },
+                        showSwitch = view?.settings?.reminderSwitches == true,
+                        onEnabledChange = { viewModel.setEnabled(id, it) },
                     )
                 }
                 composable(Routes.DELETE) { entry ->

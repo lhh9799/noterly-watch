@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -25,6 +26,7 @@ import uk.co.tdsstudios.noterly.wear.data.WatchView
 import uk.co.tdsstudios.noterly.wearshared.DartTime
 import uk.co.tdsstudios.noterly.wearshared.ListSection
 import uk.co.tdsstudios.noterly.wearshared.NoteItem
+import uk.co.tdsstudios.noterly.wearshared.WatchState
 import java.time.LocalDateTime
 
 @Composable
@@ -65,13 +67,15 @@ fun ListScreen(
         view?.activeSections.orEmpty().forEach { (section, sectionItems) ->
             item(key = "section-${section.name}") { SectionHeader(stringResource(sectionTitle(section))) }
             itemsIndexed(sectionItems, key = { _, item -> item.id }) { index, item ->
+                // Switched off in the phone's list: still listed, dimmed, with a note that it does not notify
+                val off = view?.settings?.let { !WatchState.isOn(item, it) } == true
                 FilledTonalButton(
                     onClick = { onOpen(item.id) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().alpha(if (off) 0.5f else 1f),
                     shape = groupShape(index, sectionItems.size),
                     icon = { ColourBadge(item.colour) },
                     label = { Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                    secondaryLabel = if (hasDetails(item)) ({ ItemDetails(item) }) else null,
+                    secondaryLabel = if (off || hasDetails(item)) ({ ItemDetails(item, off) }) else null,
                 )
             }
         }
@@ -95,9 +99,10 @@ private fun snoozedUntil(item: NoteItem): LocalDateTime? =
     DartTime.parseOrNull(item.snoozeDateTime)?.takeIf { it.isAfter(LocalDateTime.now()) }
 
 @Composable
-private fun ItemDetails(item: NoteItem) {
+private fun ItemDetails(item: NoteItem, off: Boolean = false) {
     val context = LocalContext.current
     Column {
+        if (off) Text(stringResource(R.string.list_switched_off), maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (item.body.isNotBlank()) Text(item.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
         DartTime.parseOrNull(item.dateTime)?.let { IconLine(painterResource(R.drawable.ic_schedule), Format.time(context, it)) }
         if (item.repetitionData != null) {

@@ -18,6 +18,8 @@
 
     <string name="detail_done">Ολοκλήρωση</string>
     <string name="detail_snooze">Αναβολή</string>
+    <string name="detail_notifications">Ειδοποιήσεις</string>
+    <string name="list_switched_off">Ειδοποιήσεις ανενεργές</string>
     <string name="detail_edit">Επεξεργασία</string>
     <string name="detail_delete">Διαγραφή</string>
     <string name="detail_restore">Επαναφορά</string>

@@ -18,6 +18,8 @@
 
     <string name="detail_done">Marcar como hecho</string>
     <string name="detail_snooze">Posponer</string>
+    <string name="detail_notifications">Notificaciones</string>
+    <string name="list_switched_off">Notificaciones desactivadas</string>
     <string name="detail_edit">Editar</string>
     <string name="detail_delete">Eliminar</string>
     <string name="detail_restore">Restaurar</string>

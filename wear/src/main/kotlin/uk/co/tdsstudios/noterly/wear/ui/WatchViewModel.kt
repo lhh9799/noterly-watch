@@ -70,6 +70,7 @@ class WatchViewModel(application: Application) : AndroidViewModel(application) {
     fun snooze(id: String) = viewModelScope.launch { repository.snooze(id) }
     fun delete(id: String) = viewModelScope.launch { repository.delete(id) }
     fun restore(id: String) = viewModelScope.launch { repository.restore(id) }
+    fun setEnabled(id: String, enabled: Boolean) = viewModelScope.launch { repository.setEnabled(id, enabled) }
 
     fun startNew() {
         draft = Draft.new()

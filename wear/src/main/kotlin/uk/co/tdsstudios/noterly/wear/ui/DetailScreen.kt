@@ -30,6 +30,7 @@ import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.OutlinedButton
+import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import uk.co.tdsstudios.noterly.wear.R
 import uk.co.tdsstudios.noterly.wearshared.DartTime
@@ -44,6 +45,9 @@ fun DetailScreen(
     onEdit: (NoteItem) -> Unit,
     onDelete: () -> Unit,
     onRestore: () -> Unit,
+    /** Whether the phone's list shows on/off switches, so the watch shows one here too. */
+    showSwitch: Boolean = false,
+    onEnabledChange: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     if (note == null) {
@@ -96,6 +100,17 @@ fun DetailScreen(
                 )
             }
         } else {
+            if (showSwitch) {
+                item {
+                    SwitchButton(
+                        checked = note.enabled,
+                        onCheckedChange = onEnabledChange,
+                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                        icon = { Icon(Icons.Outlined.Notifications, contentDescription = null) },
+                        label = { Text(stringResource(R.string.detail_notifications)) },
+                    )
+                }
+            }
             item {
                 Button(
                     onClick = onDone,
