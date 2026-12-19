@@ -18,6 +18,8 @@
 
     <string name="detail_done">Als erledigt markieren</string>
     <string name="detail_snooze">Schlummern</string>
+    <string name="detail_notifications">Benachrichtigungen</string>
+    <string name="list_switched_off">Benachrichtigungen aus</string>
     <string name="detail_edit">Bearbeiten</string>
     <string name="detail_delete">Löschen</string>
     <string name="detail_restore">Wiederherstellen</string>

@@ -33,7 +33,8 @@ object WatchState {
 
     fun overlay(snapshot: Snapshot, pending: List<Command>, zone: ZoneId = ZoneId.systemDefault()): List<NoteItem> {
         val applied = snapshot.appliedCommands.toSet()
-        var items = snapshot.items
+        // Switched-off reminders come separately (see Snapshot.switchedOff); the list shows both
+        var items = snapshot.items + snapshot.switchedOff
         for (command in pending) {
             if (command.commandId in applied) continue
             items = apply(items, command, snapshot.settings, zone)
@@ -107,6 +108,12 @@ object WatchState {
 
             CommandType.DELETE -> items.filterNot { it.id == command.itemId }
 
+            CommandType.ENABLE -> {
+                val item = existing ?: return items
+                if (item.archived) return items
+                replace(item.copy(enabled = payload.enabled ?: item.enabled))
+            }
+
             CommandType.RESTORE -> {
                 val item = existing ?: return items
                 replace(item.copy(archived = false, archivedDateTime = null))
@@ -176,9 +183,13 @@ object WatchState {
 
     /**
      * Whether the watch shows notifications for [item]: only reminders with the dismissible option on, and only if the
-     * option is allowed in the phone's Settings. The others still show in the list.
+     * option is allowed in the phone's Settings, and not switched off in the phone's list. The others still show in the
+     * list.
      */
-    fun notifiesOnWatch(item: NoteItem, settings: SnapshotSettings) = settings.dismissibleEnabled && item.dismissible
+    fun notifiesOnWatch(item: NoteItem, settings: SnapshotSettings) = settings.dismissibleEnabled && item.dismissible && isOn(item, settings)
+
+    /** Whether [item] notifies at all: not archived, and not switched off while the phone's list shows the switches. */
+    fun isOn(item: NoteItem, settings: SnapshotSettings) = !item.archived && (!settings.reminderSwitches || item.enabled)
 
     /**
      * Whether a reminder the watch just created, changed or restored should be shown by the watch straight away while

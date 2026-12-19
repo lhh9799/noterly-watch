@@ -18,6 +18,8 @@
 
     <string name="detail_done">Виконано</string>
     <string name="detail_snooze">Відкласти</string>
+    <string name="detail_notifications">Сповіщення</string>
+    <string name="list_switched_off">Сповіщення вимкнено</string>
     <string name="detail_edit">Змінити</string>
     <string name="detail_delete">Видалити</string>
     <string name="detail_restore">Відновити</string>

@@ -45,6 +45,11 @@ data class NoteItem(
     val snoozeDateTime: String? = null,
     val dismissible: Boolean = false,
     val updatedAt: String? = null,
+    /**
+     * The on/off switch on the reminder in the phone's list (phone app 1.19.0 and newer). Off: listed, dimmed, but no
+     * notification. Only takes effect while [SnapshotSettings.reminderSwitches] is on.
+     */
+    val enabled: Boolean = true,
     /** For repeating items, the next send times worked out by the phone. */
     val upcoming: List<String> = emptyList(),
     /** The repeat description in the phone's language, e.g. "weekly (Mon, Wed, Fri)". */
@@ -66,6 +71,8 @@ data class SnapshotSettings(
      * watch app then follows the watch's language, which a Galaxy Watch takes from the phone.
      */
     val language: String? = null,
+    /** Whether the phone's list shows an on/off switch on each reminder. Off (or an older phone app): every reminder notifies. */
+    val reminderSwitches: Boolean = false,
 )
 
 @Serializable
@@ -75,6 +82,11 @@ data class Snapshot(
     val generatedAt: String? = null,
     val settings: SnapshotSettings = SnapshotSettings(),
     val items: List<NoteItem> = emptyList(),
+    /**
+     * Active reminders switched off in the phone's list. They are kept out of [items], so a watch app too old to know the
+     * switch never rings for them; this one lists them, dimmed, and lets them be switched on again.
+     */
+    val switchedOff: List<NoteItem> = emptyList(),
     /** IDs of the most recent commands the phone has applied (or ignored), so the watch can drop them from its queue. */
     val appliedCommands: List<String> = emptyList(),
 ) {
@@ -90,12 +102,14 @@ object CommandType {
     const val UPDATE = "update"
     const val DELETE = "delete"
     const val RESTORE = "restore"
+    const val ENABLE = "enable"
 }
 
 /**
  * Values a command carries. Which fields are read depends on the type:
  * - done: [seenDateTime], the item's dateTime as the watch saw it, so a repeat is not advanced twice.
  * - create, update: [title], [body], [dateTime] (null = immediately), [repetitionData] (null = no repeat), [colour].
+ * - enable: [enabled], the reminder's on/off switch.
  */
 @Serializable
 data class CommandPayload(
@@ -105,6 +119,7 @@ data class CommandPayload(
     val dateTime: String? = null,
     val repetitionData: RepetitionData? = null,
     val colour: Long? = null,
+    val enabled: Boolean? = null,
 )
 
 @Serializable

@@ -23,6 +23,8 @@
 
     <string name="detail_done">Mark as done</string>
     <string name="detail_snooze">Snooze</string>
+    <string name="detail_notifications">Notifications</string>
+    <string name="list_switched_off">Notifications off</string>
     <string name="detail_edit">Edit</string>
     <string name="detail_delete">Delete</string>
     <string name="detail_restore">Restore</string>
