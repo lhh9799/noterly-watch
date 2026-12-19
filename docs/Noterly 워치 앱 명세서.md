@@ -31,10 +31,11 @@ Galaxy Watch 8에서 Noterly 알림 항목을 보고, 완료·스누즈·추가�
 | archived, archivedDateTime | bool, ISO 8601 | 완료(보관) 여부와 시각 |
 | snoozeDateTime | ISO 8601 또는 null | 스누즈 끝나는 시각 |
 | dismissible | bool | 스와이프로 알림을 지울 수 있는지 (지워도 완료 처리는 아님) |
+| enabled | bool | 목록의 켬/끔 스위치 (폰 앱 v1.18.0부터, 기본 true). 끄면 알림을 띄우거나 예약하지 않고 목록에 흐리게 남는다. 워치 1.3.0부터 워치에서도 켜고 끈다 |
 
 **반복 (RepetitionData, lib/models/repetition\_data.dart)**: type(매시·매일·매주·매월·매년, enum 인덱스로 저장), number(간격), weekdays(1=월\~7=일). 매주에 요일이 있으면 다음 발송은 nextWeekdayDateTime이 계산하고, 달력 기준으로 날짜를 더해 서머타임에도 시각이 유지된다.
 
-**앱 전체 설정 (AppData)**: snoozeDuration(기본 1시간), snoozeToastText, dismissibleNotificationsEnabled(꺼지면 모든 알림이 고정 알림이 되고 항목별 설정은 보존).
+**앱 전체 설정 (AppData)**: snoozeDuration(기본 1시간), snoozeToastText, dismissibleNotificationsEnabled(꺼지면 모든 알림이 고정 알림이 되고 항목별 설정은 보존). reminderSwitchesEnabled(폰 앱 v1.18.0부터, 기본 켬): 끄면 목록의 스위치를 숨기고 모든 항목이 알리며, 항목별 enabled는 보존한다.
 
 **저장**: 앱 문서 폴더의 data.json. 임시 파일에 쓴 뒤 이름을 바꾸는 원자적 저장과 .bak 백업을 쓴다 (FileManager). 모든 변경은 AppManager의 addItem·editItem·archiveItem·deleteItem·restore…·saveSettings를 거쳐 \_save()로 모인다.
 
@@ -62,13 +63,15 @@ Galaxy Watch 8에서 Noterly 알림 항목을 보고, 완료·스누즈·추가�
 | 보관 항목 보기·복원 | 최근 완료한 항목 목록, 탭하면 복원 | P1 |
 | 컴플리케이션 | 워치 페이스에 다음 항목의 시각과 제목 | P2 |
 
-워치에서 하지 않는 것: dismissible 스위치, 앱 설정 변경. 이 값들은 폰에서 바꾸고 워치는 보여주기만 한다.
+워치에서 하지 않는 것: dismissible 스위치, 앱 설정 변경(목록 스위치를 숨기는 reminderSwitchesEnabled 포함). 리마인더 하나의 켬/끔 스위치는 워치 1.3.0부터 상세 화면에서 바꾼다(enable 명령). 이 값들은 폰에서 바꾸고 워치는 보여주기만 한다.
 
 디자인은 Compose for Wear OS의 Material 3(Wear용 Material 3 Expressive)를 쓴다. 폰 앱의 Material 3 Expressive 적용과 같은 계열이다.
 
 ## 동기화 설계
 
 폰이 유일한 원본이다. 폰은 저장할 때마다 전체 목록 스냅샷을 워치로 보내고, 워치는 직접 고치는 대신 '명령'을 폰에 보낸다. 폰이 명령을 기존 AppManager 함수로 적용하면 새 스냅샷이 다시 워치로 간다. 항목 수가 수십 개 수준이라 전체 스냅샷으로 충분하다.
+
+목록 스위치로 꺼진 활성 항목(reminderSwitchesEnabled가 켜져 있고 enabled가 false인 항목)은 items에서 빼고 switchedOff에 따로 담는다(폰 앱 v1.19.0부터, v1.18.0은 빼기만 한다). 스위치를 모르는 워치 1.2.0 이하는 switchedOff를 읽지 않으므로 그 항목을 보이지도 울리지도 않는다. 워치 1.3.0부터는 items와 switchedOff를 합쳐 목록에 보여 주되, 꺼진 항목은 흐리게 "Notifications off"로 표시하고 알람·타일·컴플리케이션에서는 뺀다. settings.reminderSwitches가 켜져 있을 때만 상세 화면에 켬/끔 스위치를 보이고, 바꾸면 enable 명령을 보낸다. 보관된 항목은 보관 목록을 위해 items로 그대로 보낸다.
 
 &#91;embedded content: 폰·워치 동기화 구조\]
 
@@ -91,10 +94,11 @@ Galaxy Watch 8에서 Noterly 알림 항목을 보고, 완료·스누즈·추가�
   "schema": 1,
   "rev": 128,
   "generatedAt": "2026-10-19T09:00:00+09:00",
-  "settings": { "snoozeSeconds": 3600, "dismissibleEnabled": true },
+  "settings": { "snoozeSeconds": 3600, "dismissibleEnabled": true, "reminderSwitches": true },
   "items": [ { "...NotificationItem.toJson() 그대로": "",
                "updatedAt": "2026-10-19T08:55:12+09:00",
-               "upcoming": ["2026-10-20T08:00:00+09:00", "..."] } ]
+               "upcoming": ["2026-10-20T08:00:00+09:00", "..."] } ],
+  "switchedOff": [ { "...목록 스위치로 꺼진 항목, items와 같은 형식": "", "enabled": false } ]
 }
 ```
 
@@ -109,6 +113,7 @@ upcoming은 반복 항목의 앞으로 5회 발송 시각을 폰이 미리 계�
 | create | addItem (제목·내용·dateTime·repetitionData·색은 워치에서 정한 값, dismissible은 false) |
 | update | 제목·내용·dateTime·repetitionData·색을 바꾼 editItem. 반복이 바뀌면 updateRepeatingNotification으로 다시 예약 |
 | delete / restore | deleteItem / restoreArchivedItem |
+| enable | payload.enabled로 목록 스위치와 같은 setItemEnabled. 보관된 항목이나, 명령 발행 뒤 폰에서 고친 항목(updatedAt이 더 늦음)에는 적용하지 않는다 |
 
 **폰 쪽 변경**
 
@@ -138,6 +143,7 @@ upcoming은 반복 항목의 앞으로 5회 발송 시각을 폰이 미리 계�
 | 워치 앱·자체 알림에서 완료·스누즈 | 명령을 받아 적용(끊겼으면 재연결 때), 폰 알림 갱신·취소 | 즉시 반영, 명령은 대기 |
 | 폰에서 완료·스누즈 | 지금처럼 처리 | 새 스냅샷으로 목록·예약 갱신 |
 | dismissible 항목 스와이프 | 지금처럼 목록에 남기고 다시 안 띄움 | 지워도 완료 처리 아님 |
+| 폰 목록에서 스위치 끔·켬 | 알림·예약을 지움·다시 등록 (반복은 다음 회차로 옮겨 예약) | 1.3.0 이상: 목록에 흐리게 남고 워치 알람·타일에서 빠짐, 상세 화면 스위치로 켬·끔. 1.2.0 이하: 목록·알림에서 사라졌다가 켜면 돌아옴 |
 
 세부 규칙:
 

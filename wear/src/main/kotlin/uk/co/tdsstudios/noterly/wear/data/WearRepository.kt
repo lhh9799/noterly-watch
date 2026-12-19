@@ -49,7 +49,8 @@ data class WatchView(
     val lastSyncMillis: Long,
     val pendingIds: Set<String>,
 ) {
-    val active: List<NoteItem> get() = WatchState.activeSorted(items)
+    /** Active reminders that notify (the tile, complication and alarms); the list also shows switched-off ones. */
+    val active: List<NoteItem> get() = WatchState.activeSorted(items.filter { WatchState.isOn(it, settings) })
     val activeSections: List<Pair<ListSection, List<NoteItem>>> get() = WatchState.activeSections(items)
     val archived: List<NoteItem> get() = WatchState.archivedSorted(items)
 
@@ -166,6 +167,9 @@ class WearRepository private constructor(private val context: Context) {
     suspend fun delete(itemId: String) = issue(CommandType.DELETE, itemId)
 
     suspend fun restore(itemId: String) = issue(CommandType.RESTORE, itemId)
+
+    /** The reminder's on/off switch, as in the phone's list. */
+    suspend fun setEnabled(itemId: String, enabled: Boolean) = issue(CommandType.ENABLE, itemId, CommandPayload(enabled = enabled))
 
     private suspend fun issue(type: String, itemId: String, payload: CommandPayload = CommandPayload()) {
         val command = Commands.new(type, itemId, current().rev, LocalDateTime.now(), payload)

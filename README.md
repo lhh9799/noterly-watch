@@ -25,6 +25,7 @@ your wrist, mark them as done or snooze them, and add new ones without taking ou
   repeating reminder moves on to its next time.
 - **Add and edit**: set the title, the time (none means notify now), the repeat (daily, weekly, chosen days of the
   week and more) and the colour on the watch.
+- **Reminder switches**: reminders switched off in the phone app's list show dimmed and do not ring; switch them on or off on the reminder's screen (phone app v1.19.0 or newer).
 - **Archive**: see reminders you have finished, and restore or delete them.
 - **Tile and complication**: check the next reminder from the watch face and a tile.
 - **Offline**: what you do on the watch while the phone is disconnected is kept and applied to the phone once it
@@ -39,14 +40,16 @@ your wrist, mark them as done or snooze them, and add new ones without taking ou
 - **The Noterly phone app is required.** The watch app installs without it, in any order, but the phone app holds the
   reminders: without it the list stays empty and reminders added on the watch are not saved.
 - The phone and watch apps only connect when they are signed with the same key. Use these versions together
-  (latest: phone app **v1.17.2**, watch app **v1.2.0**, as of 2026-12-16):
+  (latest: phone app **v1.19.0**, watch app **v1.3.0**, as of 2026-12-19):
 
   | Watch app | Compatible phone app |
   |---|---|
-  | v1.2.0 | v1.8.1, v1.8.2, v1.9.0, v1.10.0, v1.11.0, v1.12.0, v1.12.1, v1.13.0, v1.14.0, v1.15.0, v1.15.1, v1.15.2, v1.16.0, v1.16.1, v1.17.0, v1.17.1, v1.17.2 |
-  | v1.1.0 | v1.8.1, v1.8.2, v1.9.0, v1.10.0, v1.11.0, v1.12.0, v1.12.1, v1.13.0, v1.14.0, v1.15.0, v1.15.1, v1.15.2, v1.16.0, v1.16.1, v1.17.0, v1.17.1, v1.17.2 |
-  | v1.0.1 | v1.8.1, v1.8.2, v1.9.0, v1.10.0, v1.11.0, v1.12.0, v1.12.1, v1.13.0, v1.14.0, v1.15.0, v1.15.1, v1.15.2, v1.16.0, v1.16.1, v1.17.0, v1.17.1, v1.17.2 |
+  | v1.3.0 | v1.8.1, v1.8.2, v1.9.0, v1.10.0, v1.11.0, v1.12.0, v1.12.1, v1.13.0, v1.14.0, v1.15.0, v1.15.1, v1.15.2, v1.16.0, v1.16.1, v1.17.0, v1.17.1, v1.17.2, v1.18.0, v1.19.0 |
+  | v1.2.0 | v1.8.1, v1.8.2, v1.9.0, v1.10.0, v1.11.0, v1.12.0, v1.12.1, v1.13.0, v1.14.0, v1.15.0, v1.15.1, v1.15.2, v1.16.0, v1.16.1, v1.17.0, v1.17.1, v1.17.2, v1.18.0, v1.19.0 |
+  | v1.1.0 | v1.8.1, v1.8.2, v1.9.0, v1.10.0, v1.11.0, v1.12.0, v1.12.1, v1.13.0, v1.14.0, v1.15.0, v1.15.1, v1.15.2, v1.16.0, v1.16.1, v1.17.0, v1.17.1, v1.17.2, v1.18.0, v1.19.0 |
+  | v1.0.1 | v1.8.1, v1.8.2, v1.9.0, v1.10.0, v1.11.0, v1.12.0, v1.12.1, v1.13.0, v1.14.0, v1.15.0, v1.15.1, v1.15.2, v1.16.0, v1.16.1, v1.17.0, v1.17.1, v1.17.2, v1.18.0, v1.19.0 |
   | v1.0.0 | v1.7.0, v1.8.0 |
+- A reminder switched off with its switch in the phone app's list does not ring on the watch. Watch app 1.3.0 with phone app v1.19.0 or newer lists it dimmed ("Notifications off") and can switch it on or off on the reminder's screen; older watch apps (or phone app v1.18.0) leave it out of the list until it is switched on again.
 - With the watch app installed, phone notifications are not copied to the watch; only the notifications the watch app
   shows itself appear.
 - Tested on Wear OS 6 (Galaxy Watch 8) and newer.
